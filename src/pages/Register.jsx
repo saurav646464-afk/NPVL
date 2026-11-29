@@ -248,9 +248,23 @@ export default function Register({ onOpenContact, setCurrentPage }) {
 
       let regId = existingMatch ? existingMatch.registration_id : null;
       if (!regId) {
-        // High-entropy 5-digit suffix to prevent ID collisions (e.g. NPVL-2026-M84291)
-        const randomSuffix = Math.floor(10000 + Math.random() * 90000);
-        regId = `NPVL-2026-M${randomSuffix}`;
+        // Generate unique 5-digit suffix and verify against DB to prevent ID collisions
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const randomSuffix = Math.floor(10000 + Math.random() * 90000);
+          const candidateId = `NPVL-2026-M${randomSuffix}`;
+          const { data: idCheck } = await supabase
+            .from('player_registrations')
+            .select('id')
+            .eq('registration_id', candidateId)
+            .limit(1);
+          if (!idCheck || idCheck.length === 0) {
+            regId = candidateId;
+            break;
+          }
+        }
+        if (!regId) {
+          regId = `NPVL-2026-M${Date.now().toString().slice(-6)}`;
+        }
       }
 
       // 1. PRE-SAVE FULL PROFILE: Save candidate details with payment_status = 'pending'
