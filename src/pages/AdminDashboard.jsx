@@ -1303,12 +1303,12 @@ export default function AdminDashboard({ setCurrentPage, initialAuthenticated = 
             </div>
             <div className="font-bebas text-4xl text-green-600">₹{netRevenue.toLocaleString('en-IN')}</div>
             <p className="text-[11px] text-gray-500 flex items-center justify-between">
-              <span>Verified Razorpay Net (₹1,500 refunds adjusted)</span>
+              <span>Verified Razorpay Net (₹{(refundedRegistrations.length * 500).toLocaleString('en-IN')} refunds adjusted)</span>
               <button
                 onClick={() => setActiveTab(activeTab === 'refunded' ? 'active' : 'refunded')}
                 className="text-[#3854A4] font-bold hover:underline cursor-pointer ml-1"
               >
-                {activeTab === 'refunded' ? 'Show Active' : `View 3 Refunded`}
+                {activeTab === 'refunded' ? 'Show Active' : `View ${refundedRegistrations.length} Refunded`}
               </button>
             </p>
           </div>
